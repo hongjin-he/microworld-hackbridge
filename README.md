@@ -1,0 +1,161 @@
+# MicroWorld
+
+**杠杆加密市场的世界模型 · A world model of leveraged crypto markets**
+
+Alpha Flow 团队 · Hackbridge 2027 · 赛道 01 World Model AI
+
+[中文](#中文) | [English](#english)
+
+![合成市场中有反馈与无反馈的对比 / Feedback versus no-feedback on synthetic markets](docs/demo.png)
+
+---
+
+## 中文
+
+### 项目想法
+
+2025 年 10 月 10 日前后的 24 小时里，加密市场有约 190 亿美元的杠杆仓位被强制平仓（[Yahoo Finance 报道，数据来自 CoinGlass](https://finance.yahoo.com/news/heres-investors-know-weekends-massive-170219939.html)）。价格下跌触发强平，强平单又把价格压得更低，于是下一批仓位跟着被平掉。
+
+常见的压力测试是拿一段历史价格重放一遍，看哪些仓位会亏损。这种做法漏掉了一件事：仓位被平掉之后，市场本身也变了。重放里的价格不会因为你的强平单多跌一分钱。
+
+MicroWorld 想做的是一个可以互动的市场世界。它的状态是当前价格、市场深度和每一个带杠杆的仓位；你给它一个冲击，它按规则推演下一步的价格和仓位，再把强平产生的卖压放回价格里，直到市场停下来。你可以在同一个市场里反复提问：跌 8% 会怎样？深度翻倍会怎样？所有人的杠杆都不超过 5 倍会怎样？
+
+我们希望它能帮助三类人：设定保证金和清算参数的平台、想知道自己离连锁强平有多远的交易者，以及研究市场稳定性的人。后续计划让 AI 智能体扮演不同的参与者，它们会补保证金、减仓、抄底，用行为代替固定规则。
+
+### 这里说的「世界模型」是什么意思
+
+给定当前状态和一个动作，预测下一个状态，并且能一步步推演下去，前后保持一致。
+
+| 世界模型的要素 | 本仓库里的对应 |
+|---|---|
+| 状态 | 价格、深度、每个仓位的方向、数量、开仓价、保证金 |
+| 动作 | 外部冲击（例如 −8%），或改变条件（深度、杠杆上限） |
+| 状态转移 | 价格变动 → 权益低于维持保证金的仓位被平掉 → 卖压进入下一步的价格 |
+| 一致性 | 同一种子结果相同；未平仓位加已平仓位恒等于初始仓位；深度无穷大时退化为普通重放 |
+
+**现在的转移规则是手写的，没有任何部分是训练出来的。** 用数据学习参与者的行为是下一阶段的工作。
+
+### 运行
+
+需要 Python 3.11 或更高版本。
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python run_demo.py              # 一分钟以内，结果写入 out/
+python -m unittest              # 11 个测试
+python run_demo.py --shock -5   # 换一个冲击
+```
+
+### 演示结果
+
+200 个随机生成的合成市场，每个约 2,000 个仓位，取中位数：
+
+| 外部冲击 | 最终跌幅：重放 | 最终跌幅：有反馈 | 被强平仓位：重放 | 被强平仓位：有反馈 |
+|---|---|---|---|---|
+| −4% | −4.0% | −7.6% | 2.7% | 8.0% |
+| −8% | −8.0% | −15.3% | 9.0% | 18.2% |
+| −12% | −12.0% | −23.3% | 15.7% | 31.8% |
+
+（被强平仓位按占初始未平仓量的比例计算。）
+
+同样是 −8% 的冲击：深度翻倍，跌幅收窄到 −11.0%；杠杆上限设为 10 倍几乎没有用（−15.1%）；上限设为 5 倍，连锁强平基本消失（−8.0%）。
+
+### 现状与局限
+
+- 所有数据都是程序生成的**合成数据**，没有使用任何真实账户、成交或行情。
+- 参数是为了演示取的整数，**没有用真实市场校准**。上面的数字说明机制，不说明真实市场会跌多少。
+- 有反馈比无反馈跌得多，这是模型假设直接带来的结果，不是对真实市场的发现。放大多少取决于假设的深度和杠杆分布。
+- 只有一个资产、逐仓保证金、一次性全部平仓。没有价格回弹、做市商补单、保险基金、自动减仓、资金费率，也没有参与者的主动反应。
+- 本仓库的代码为本次比赛新写。团队此前做过相关研究，那些代码和数据不在这里。
+
+### 接下来
+
+- [ ] 网页版交互演示：拖动冲击、深度、杠杆上限，实时看市场推演
+- [ ] 加入会反应的参与者：补保证金、减仓、抄底
+- [ ] 价格冲击的回弹
+- [ ] 与真实事件对照，公布误差
+
+### 团队
+
+Alpha Flow 团队，成员名单确认后补上。
+
+### 许可与声明
+
+代码采用 [Apache License 2.0](LICENSE)。许可不包含 MicroWorld、Alpha Flow 的名称与标识。本项目仅供研究与教学，**不构成投资建议**，也不是对任何资产价格的预测。
+
+---
+
+## English
+
+### The idea
+
+Around 10 October 2025, roughly $19 billion of leveraged crypto positions were force-closed within 24 hours ([Yahoo Finance, citing CoinGlass](https://finance.yahoo.com/news/heres-investors-know-weekends-massive-170219939.html)). Falling prices triggered liquidations, the liquidation orders pushed prices lower, and the next group of positions went with them.
+
+A common stress test replays a historical price path and checks which positions lose money. It misses one thing: once positions are closed, the market itself has changed. In a replay, the price never falls an extra cent because of your liquidation orders.
+
+MicroWorld aims to be a market world you can interact with. Its state is the current price, the market depth and every leveraged position. You apply a shock, it works out the next price and the next set of positions, and it feeds the forced selling back into the price until the market comes to rest. You can keep asking questions of the same market: what if it falls 8%? What if depth doubles? What if nobody may use more than 5x leverage?
+
+We hope to help venues that set margin and liquidation parameters, traders who want to know how close they are to a cascade, and people who study market stability. Next, we plan to let AI agents play the participants, so that adding margin, cutting positions and buying the dip replace fixed rules.
+
+### What "world model" means here
+
+Given the current state and an action, predict the next state, and keep doing so step by step without contradicting yourself.
+
+| Part of a world model | In this repository |
+|---|---|
+| State | Price, depth, and each position's side, size, entry price and margin |
+| Action | An outside shock (say −8%), or a changed condition (depth, leverage cap) |
+| Transition | Price moves → positions below maintenance margin are closed → that flow enters the next price |
+| Consistency | Same seed, same result; open plus liquidated always equals the start; with infinite depth it reduces to a plain replay |
+
+**The transition rule is written by hand today. Nothing in it is learned.** Learning how participants behave from data is the next stage.
+
+### Run it
+
+Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python run_demo.py              # under a minute, writes to out/
+python -m unittest              # 11 tests
+python run_demo.py --shock -5   # try another shock
+```
+
+### What the demo shows
+
+Medians over 200 randomly generated synthetic markets of about 2,000 positions each:
+
+| Outside shock | Final move: replay | Final move: feedback | Liquidated: replay | Liquidated: feedback |
+|---|---|---|---|---|
+| −4% | −4.0% | −7.6% | 2.7% | 8.0% |
+| −8% | −8.0% | −15.3% | 9.0% | 18.2% |
+| −12% | −12.0% | −23.3% | 15.7% | 31.8% |
+
+(Liquidated positions are a share of starting open interest.)
+
+For the same −8% shock, doubling the depth limits the fall to −11.0%. Capping leverage at 10x barely helps (−15.1%). Capping it at 5x all but removes the cascade (−8.0%).
+
+### Status and limitations
+
+- All data are **synthetic** and generated by the program. No real account, trade or price is used.
+- Parameters are round numbers chosen for illustration and are **not calibrated to any market**. The figures above explain a mechanism; they do not say how far a real market would fall.
+- That feedback deepens the fall follows directly from the model's assumptions. It is not a finding about real markets, and its size depends on the assumed depth and leverage mix.
+- One asset, isolated margin, positions closed in full at once. There is no price recovery, market-maker refill, insurance fund, auto-deleveraging, funding rate or active response by participants.
+- The code here was newly written for this hackathon. The team has done related research before; that code and data are not in this repository.
+
+### Next
+
+- [ ] Interactive web demo: drag the shock, depth and leverage cap and watch the market respond
+- [ ] Participants that react: adding margin, cutting positions, buying the dip
+- [ ] Partial recovery after price impact
+- [ ] Comparison with a real event, with errors reported
+
+### Team
+
+Alpha Flow. Member names will be added once everyone confirms.
+
+### Licence and disclaimer
+
+Code is under the [Apache License 2.0](LICENSE). The licence does not cover the MicroWorld or Alpha Flow names and logos. This project is for research and education. It is **not investment advice** and does not forecast the price of any asset.

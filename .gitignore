@@ -1,0 +1,22 @@
+# outputs
+out/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# data never belongs in this repository
+data/
+*.csv
+*.parquet
+*.gz
+*.lz4
+# secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+id_*
+.DS_Store
+.idea/
+.vscode/
