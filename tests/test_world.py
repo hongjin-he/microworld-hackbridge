@@ -35,6 +35,38 @@ class HandChecked(unittest.TestCase):
         self.assertGreater(r["final_move_pct"], 10)
 
 
+class PartialLiquidation(unittest.TestCase):
+    def test_one_partial_close_by_hand(self):
+        # Long 10 units from 100, margin 100. At 90.5: equity 100 - 95 = 5, below 1% of 905.
+        # Closing half leaves 5 units worth 452.5, which need 4.525. Equity 5 is enough.
+        r = rollout(one(+1), -9.5, shock_steps=1, feedback=False, close_fraction=0.5)
+        self.assertAlmostEqual(r["qty"][0], 5)
+        self.assertAlmostEqual(r["liquidated_usd"][-1], 500)
+        self.assertTrue(r["settled"])
+
+    def test_nothing_left_to_save_closes_in_full(self):
+        # At 89 the 100 margin is gone (loss 110), so the fraction no longer applies.
+        r = rollout(one(+1), -11, shock_steps=1, feedback=False, close_fraction=0.5)
+        self.assertEqual(r["qty"][0], 0)
+
+    def test_holding_positions_ignores_margin(self):
+        r = rollout(make_market(seed=7), -30, liquidate=False)
+        self.assertEqual(r["liquidated_usd"][-1], 0)
+        self.assertAlmostEqual(r["final_move_pct"], -30)
+
+    def test_open_plus_liquidated_equals_start_when_partial(self):
+        m = make_market(seed=8)
+        r = rollout(m, -10, total_steps=300, close_fraction=0.25)
+        self.assertTrue(r["settled"])
+        self.assertAlmostEqual(r["qty"].sum() * m.price + r["liquidated_usd"][-1],
+                               m.open_interest_usd, places=3)
+
+    def test_fraction_outside_range_is_rejected(self):
+        for bad in (0, 1.1):
+            with self.assertRaises(ValueError):
+                rollout(make_market(), -8, close_fraction=bad)
+
+
 class Invariants(unittest.TestCase):
     def test_no_shock_nothing_happens(self):
         r = rollout(make_market(seed=1), 0)

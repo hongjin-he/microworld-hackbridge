@@ -3,11 +3,13 @@
 State   : one price plus every open position (side, quantity, entry price, margin).
 Action  : an outside return applied to the price in one step (the shock).
 Step    : 1. move the price by the shock and by last step's forced trades;
-          2. close every position whose equity is below its maintenance margin;
+          2. close every position whose equity is below its maintenance margin,
+             in full or a fixed fraction at a time (close_fraction);
           3. the forced trades from (2) become price pressure in the next step.
 
 With feedback=False, rule 3 is switched off: positions still get liquidated, but
 the price never hears about it. That is the "no-feedback replay" we compare with.
+With liquidate=False, rule 2 is switched off as well: positions are simply held.
 
 All parameters are round illustrative numbers. Nothing here is fitted to a market.
 """
@@ -54,22 +56,29 @@ def liquidation_price(market):
     return (market.entry - market.side * market.margin / market.qty) / (1 - market.side * m)
 
 
-def rollout(market, shock_pct, shock_steps=10, total_steps=60, feedback=True):
+def rollout(market, shock_pct, shock_steps=10, total_steps=60, feedback=True,
+            liquidate=True, close_fraction=1.0):
     """Play one shock forward and return the whole path.
 
     shock_pct is the total outside move in percent (-8 means an 8% fall),
     spread evenly in log terms over the first `shock_steps` steps.
+
+    close_fraction is the part of a failing position closed in each step. Closing at
+    the current price leaves equity unchanged and shrinks the position, so a smaller
+    position may pass the margin test again. Once equity is gone, all of it is closed.
     """
     if shock_pct <= -100:
         raise ValueError("shock_pct must be above -100")
     if not 1 <= shock_steps <= total_steps:
         raise ValueError("need 1 <= shock_steps <= total_steps")
+    if not 0 < close_fraction <= 1:
+        raise ValueError("close_fraction must be above 0 and at most 1")
 
     outside = np.zeros(total_steps)
     outside[:shock_steps] = np.log1p(shock_pct / 100) / shock_steps
 
     log_price = np.log(market.price)
-    alive = np.ones(len(market.side), dtype=bool)
+    qty, margin = market.qty.copy(), market.margin.copy()
     pressure = 0.0                       # log-price move caused by the last forced trades
     prices, liquidated = [market.price], [0.0]
 
@@ -77,20 +86,25 @@ def rollout(market, shock_pct, shock_steps=10, total_steps=60, feedback=True):
         log_price += outside[t] + (pressure if feedback else 0.0)
         price = float(np.exp(log_price))
 
-        hit = alive & (equity(market, price) < market.maintenance * market.qty * price)
+        gain = market.side * (price - market.entry)          # profit per unit
+        value = margin + qty * gain                          # equity
+        hit = (qty > 0) & (value < market.maintenance * qty * price) & liquidate
+        closed = np.where(value > 0, close_fraction, 1.0)[hit] * qty[hit]
         # Closing a long is a sale (negative), closing a short is a purchase (positive).
-        net_usd = float(-(market.side[hit] * market.qty[hit]).sum() * price)
+        net_usd = float(-(market.side[hit] * closed).sum() * price)
         pressure = 0.01 * net_usd / market.depth_usd
-        alive &= ~hit
+        margin[hit] += closed * gain[hit]                    # realised loss leaves the margin
+        qty[hit] -= closed
 
         prices.append(price)
-        liquidated.append(liquidated[-1] + float(market.qty[hit].sum() * market.price))
+        liquidated.append(liquidated[-1] + float(closed.sum() * market.price))
 
     move = 100 * (prices[-1] / market.price - 1)
     return {
         "prices": np.array(prices),
         "liquidated_usd": np.array(liquidated),   # valued at the starting price
-        "alive": alive,
+        "qty": qty,                               # what is still open
+        "alive": qty > 0,
         "final_move_pct": move,
         "liquidated_share_pct": 100 * liquidated[-1] / market.open_interest_usd,
         "settled": pressure == 0.0,
