@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroWorld</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1><span class="name">MicroWorld</span> <span class="tagline" data-t="tagline"></span></h1>
+  <button type="button" class="link" id="lang"></button>
+</header>
+
+<main>
+  <section class="say">
+    <p class="headline" id="headline"></p>
+    <p class="status" id="status"></p>
+    <p class="hidden" id="announce" aria-live="polite"></p>
+  </section>
+
+  <div class="run">
+    <button type="button" class="primary" id="run"></button>
+    <button type="button" id="reset" data-t="reset"></button>
+  </div>
+
+  <div class="switchrow">
+    <span id="reactLabel" data-t="react"></span>
+    <button type="button" role="switch" id="react" aria-checked="true" aria-labelledby="reactLabel">
+      <span class="knob"></span><span class="state" id="reactState"></span>
+    </button>
+  </div>
+
+  <form class="controls" id="controls" onsubmit="return false">
+    <div class="field">
+      <label for="shock" data-t="shock"></label><output id="shockOut" for="shock"></output>
+      <input type="range" id="shock" min="0" max="20" step="0.5" value="8">
+    </div>
+    <div class="field">
+      <label for="depth" data-t="depth"></label><output id="depthOut" for="depth"></output>
+      <input type="range" id="depth" min="1" max="8" step="0.5" value="2" aria-describedby="depthNote">
+      <p class="note" id="depthNote"></p>
+    </div>
+    <div class="field">
+      <label for="part" data-t="part"></label><output id="partOut" for="part"></output>
+      <input type="range" id="part" min="5" max="100" step="5" value="25">
+    </div>
+    <fieldset class="field">
+      <legend data-t="cap"></legend>
+      <div class="segments" id="caps">
+        <label><input type="radio" name="cap" value="" checked><span data-t="capNone"></span></label>
+        <label><input type="radio" name="cap" value="10"><span data-t="cap10"></span></label>
+        <label><input type="radio" name="cap" value="5"><span data-t="cap5"></span></label>
+        <label><input type="radio" name="cap" value="3"><span data-t="cap3"></span></label>
+      </div>
+    </fieldset>
+    <div class="field seed">
+      <label for="seed" data-t="seed"></label>
+      <select id="seed"></select>
+      <button type="button" id="next" data-t="next"></button>
+    </div>
+  </form>
+
+  <section class="stage">
+    <div class="chart" id="chart" tabindex="0" role="group">
+      <svg id="svg" role="img" aria-labelledby="headline"></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+  </section>
+
+  <section class="compare">
+    <table>
+      <caption data-t="compare"></caption>
+      <thead><tr>
+        <th scope="col" data-t="colRule"></th>
+        <th scope="col" data-t="colMove"></th>
+        <th scope="col" data-t="colLiq"></th>
+      </tr></thead>
+      <tbody id="groups"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <p data-t="disclaimer"></p>
+  <button type="button" class="link" id="openRounds" data-t="openRounds"></button>
+</footer>
+
+<dialog id="rounds" aria-labelledby="roundsTitle">
+  <div class="dialoghead">
+    <h2 id="roundsTitle" data-t="roundsTitle"></h2>
+    <button type="button" id="closeRounds" data-t="close"></button>
+  </div>
+  <div class="scroll" tabindex="0" aria-labelledby="roundsTitle" role="region">
+    <table><thead id="roundsHead"></thead><tbody id="roundsBody"></tbody></table>
+  </div>
+</dialog>
+
+<noscript>This page needs JavaScript. 本页需要启用 JavaScript。</noscript>
+<script src="model.js"></script>
+<script src="markets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

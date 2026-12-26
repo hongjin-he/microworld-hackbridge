@@ -48,6 +48,16 @@ python run_demo.py --shock -5   # 换一个冲击
 python run_groups.py            # 同一冲击下的三组对照，写入 out/groups.json
 ```
 
+### 网页演示
+
+用浏览器打开 `web/index.html`，不用安装，也不用联网。
+
+1. 点「运行」：−8% 的冲击进入市场，价格最后跌到 −15.6%。
+2. 关掉「强平卖单会压低价格」再运行：价格停在 −8.0%。两次的差别，就是强平卖单造成的。
+3. 拖动外部冲击、市场深度、每轮平掉的比例和杠杆上限，再运行一次。
+
+表格同时列出三种规则的结果。上面是 0 号合成市场的数字，200 个市场的中位数见下面的表。网页的计算和 Python 逐轮核对过：`python web/check_parity.py`（需要 node），差别小于 1e-6 个百分点。
+
 ### 演示结果
 
 200 个随机生成的合成市场，每个约 2,000 个仓位，取中位数：
@@ -82,7 +92,7 @@ python run_groups.py            # 同一冲击下的三组对照，写入 out/gr
 
 ### 接下来
 
-- [ ] 网页版交互演示：拖动冲击、深度、杠杆上限，实时看市场推演
+- [x] 网页版交互演示：拖动冲击、深度、杠杆上限，逐轮看市场推演
 - [ ] 加入会反应的参与者：补保证金、减仓、抄底
 - [ ] 价格冲击的回弹
 - [ ] 与真实事件对照，公布误差
@@ -135,6 +145,16 @@ python run_demo.py --shock -5   # try another shock
 python run_groups.py            # three rules under one shock, writes out/groups.json
 ```
 
+### Web demo
+
+Open `web/index.html` in a browser. Nothing to install, and it works offline.
+
+1. Press Run: a −8% shock enters the market and the price ends at −15.6%.
+2. Switch off "Forced selling lowers the price" and run again: it stops at −8.0%. The gap between the two runs is the effect of forced selling.
+3. Drag the shock, the depth, the part closed per round or the leverage cap, and run it again.
+
+The table shows all three rules side by side. These figures are for synthetic market No. 0; the tables below give medians over 200 markets. The page is checked round by round against the Python model with `python web/check_parity.py` (needs node); they agree to within 1e-6 percentage points.
+
 ### What the demo shows
 
 Medians over 200 randomly generated synthetic markets of about 2,000 positions each:
@@ -169,7 +189,7 @@ With these parameters, partial instead of full liquidation hardly softens the ca
 
 ### Next
 
-- [ ] Interactive web demo: drag the shock, depth and leverage cap and watch the market respond
+- [x] Interactive web demo: drag the shock, depth and leverage cap and watch the market respond round by round
 - [ ] Participants that react: adding margin, cutting positions, buying the dip
 - [ ] Partial recovery after price impact
 - [ ] Comparison with a real event, with errors reported
