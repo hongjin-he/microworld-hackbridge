@@ -69,7 +69,7 @@ python plot_groups.py           # 画出三组对照图，写入 docs/
 | B 平一半，价格不反应 | 9 / 90 | 18 / 90 |
 | C 平一半，价格有反应 | 20 / 85 | 60 / 76.9 |
 
-B、C 不同，是因为规则不同。模型每轮按保证金重新判断；这个用例一步跌 10%，被触发的账户保证金已经亏光，所以全部平掉，而不是只平一半。
+B、C 不同，是因为规则不同。模型每轮按保证金重新判断；这个用例一步跌 10%，前五个账户被触发时保证金都已经亏光，所以直接全平；C 组最后一个账户先平一半，下一轮又平掉剩下的。
 
 其余验收项（零冲击、反馈为零、100% 平仓、边界、数量守恒、复现、异常输入）在 `tests/test_acceptance.py`；网页操作用 `node acceptance/check_page.mjs` 检查（需要 Chrome 和 `npm install puppeteer-core`）。
 
@@ -183,7 +183,7 @@ The table shows all three rules side by side. These figures are for synthetic ma
 | B close half, price does not react | 9 / 90 | 18 / 90 |
 | C close half, price reacts | 20 / 85 | 60 / 76.9 |
 
-B and C differ because the rules differ. The model checks margin again every round; here the price falls 10% in one step, which uses up all the margin of every triggered account, so the model closes them in full instead of by half.
+B and C differ because the rules differ. The model checks margin again every round; here the price falls 10% in one step, and each of the first five accounts has already lost all its margin when it is triggered, so it is closed in full. In group C the sixth account is closed by half, and the rest follows one round later.
 
 The other checks (zero shock, zero feedback, closing 100%, the boundary, conservation, repeatability, bad input) are in `tests/test_acceptance.py`. The page itself is checked with `node acceptance/check_page.mjs` (needs Chrome and `npm install puppeteer-core`).
 
