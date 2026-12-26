@@ -46,6 +46,7 @@ python run_demo.py              # 一分钟以内，结果写入 out/
 python -m unittest              # 16 个测试
 python run_demo.py --shock -5   # 换一个冲击
 python run_groups.py            # 同一冲击下的三组对照，写入 out/groups.json
+python plot_groups.py           # 画出三组对照图，写入 docs/
 ```
 
 ### 网页演示
@@ -79,6 +80,8 @@ python run_groups.py            # 同一冲击下的三组对照，写入 out/gr
 | 1 固定仓位，不强平 | −8.0% | 0.0% |
 | 2 部分清算，价格不受影响 | −8.0% | 8.1% |
 | 3 部分清算，卖压影响价格 | −15.1% | 17.9% |
+
+![同一批账户、同一个冲击，三种规则](docs/groups_zh.png)
 
 在这组参数下，把全部平仓换成部分清算，几乎没有减轻连锁强平（−15.3% 对 −15.1%）。维持保证金只有 1%，平掉一部分之后，价格再跌一点，剩下的仓位又不合格了。每步平 10% 或 50%，结果也差不多。
 
@@ -143,6 +146,7 @@ python run_demo.py              # under a minute, writes to out/
 python -m unittest              # 16 tests
 python run_demo.py --shock -5   # try another shock
 python run_groups.py            # three rules under one shock, writes out/groups.json
+python plot_groups.py           # draw the three rules, writes to docs/
 ```
 
 ### Web demo
@@ -176,6 +180,8 @@ The table above closes failing positions in full. `run_groups.py` puts the same 
 | 1 Positions held, no liquidation | −8.0% | 0.0% |
 | 2 Partial liquidation, price does not react | −8.0% | 8.1% |
 | 3 Partial liquidation, forced trades move the price | −15.1% | 17.9% |
+
+![Same accounts, same shock, three rules](docs/groups_en.png)
 
 With these parameters, partial instead of full liquidation hardly softens the cascade (−15.3% against −15.1%). Maintenance margin is only 1%, so after a partial close a slightly lower price puts the rest of the position below the line again. Closing 10% or 50% per step gives much the same result.
 
