@@ -43,7 +43,7 @@ MicroWorld 想做的是一个可以互动的市场世界。它的状态是当前
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python run_demo.py              # 一分钟以内，结果写入 out/
-python -m unittest              # 16 个测试
+python -m unittest              # 26 个测试
 python run_demo.py --shock -5   # 换一个冲击
 python run_groups.py            # 同一冲击下的三组对照，写入 out/groups.json
 python plot_groups.py           # 画出三组对照图，写入 docs/
@@ -58,6 +58,20 @@ python plot_groups.py           # 画出三组对照图，写入 docs/
 3. 拖动外部冲击、市场深度、每轮平掉的比例和杠杆上限，再运行一次。
 
 表格同时列出三种规则的结果。上面是 0 号合成市场的数字，200 个市场的中位数见下面的表。网页的计算和 Python 逐轮核对过：`python web/check_parity.py`（需要 node），差别小于 1e-6 个百分点。
+
+### 验收
+
+`python acceptance/run_case.py`（需要 node）用六个固定的合成账户跑三种规则，并和一张手算的参考表逐项比较。参考规则很简单：触发价固定，每个账户只平一次，每平 1 单位价格跌 0.25 美元。
+
+| 组别 | 参考规则：平仓量 / 终止价 | 本仓库的模型：平仓量 / 终止价 |
+|---|---|---|
+| A 全平，价格不反应 | 18 / 90 | 18 / 90 |
+| B 平一半，价格不反应 | 9 / 90 | 18 / 90 |
+| C 平一半，价格有反应 | 20 / 85 | 60 / 76.9 |
+
+B、C 不同，是因为规则不同。模型每轮按保证金重新判断；这个用例一步跌 10%，被触发的账户保证金已经亏光，所以全部平掉，而不是只平一半。
+
+其余验收项（零冲击、反馈为零、100% 平仓、边界、数量守恒、复现、异常输入）在 `tests/test_acceptance.py`；网页操作用 `node acceptance/check_page.mjs` 检查（需要 Chrome 和 `npm install puppeteer-core`）。
 
 ### 演示结果
 
@@ -143,7 +157,7 @@ Python 3.11 or newer.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python run_demo.py              # under a minute, writes to out/
-python -m unittest              # 16 tests
+python -m unittest              # 26 tests
 python run_demo.py --shock -5   # try another shock
 python run_groups.py            # three rules under one shock, writes out/groups.json
 python plot_groups.py           # draw the three rules, writes to docs/
@@ -158,6 +172,20 @@ Open `web/index.html` in a browser. Nothing to install, and it works offline. On
 3. Drag the shock, the depth, the part closed per round or the leverage cap, and run it again.
 
 The table shows all three rules side by side. These figures are for synthetic market No. 0; the tables below give medians over 200 markets. The page is checked round by round against the Python model with `python web/check_parity.py` (needs node); they agree to within 1e-6 percentage points.
+
+### Acceptance case
+
+`python acceptance/run_case.py` (needs node) plays the three rules on six fixed synthetic accounts and compares them with a reference table worked out by hand. The reference rule is deliberately simple: fixed trigger prices, each account closes once, and each unit closed lowers the price by $0.25.
+
+| Group | Reference rule: units closed / final price | This model: units closed / final price |
+|---|---|---|
+| A close in full, price does not react | 18 / 90 | 18 / 90 |
+| B close half, price does not react | 9 / 90 | 18 / 90 |
+| C close half, price reacts | 20 / 85 | 60 / 76.9 |
+
+B and C differ because the rules differ. The model checks margin again every round; here the price falls 10% in one step, which uses up all the margin of every triggered account, so the model closes them in full instead of by half.
+
+The other checks (zero shock, zero feedback, closing 100%, the boundary, conservation, repeatability, bad input) are in `tests/test_acceptance.py`. The page itself is checked with `node acceptance/check_page.mjs` (needs Chrome and `npm install puppeteer-core`).
 
 ### What the demo shows
 

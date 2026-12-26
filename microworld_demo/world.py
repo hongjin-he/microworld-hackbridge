@@ -35,7 +35,7 @@ class Market:
         n = len(self.side)
         if not (len(self.qty) == len(self.entry) == len(self.margin) == n):
             raise ValueError("position arrays must have the same length")
-        if self.price <= 0 or self.depth_usd <= 0:
+        if not (0 < self.price < np.inf and self.depth_usd > 0):       # infinite depth is allowed; nan is not
             raise ValueError("price and depth_usd must be positive")
         if not 0 < self.maintenance < 1:
             raise ValueError("maintenance must be between 0 and 1")
@@ -67,8 +67,8 @@ def rollout(market, shock_pct, shock_steps=10, total_steps=60, feedback=True,
     the current price leaves equity unchanged and shrinks the position, so a smaller
     position may pass the margin test again. Once equity is gone, all of it is closed.
     """
-    if shock_pct <= -100:
-        raise ValueError("shock_pct must be above -100")
+    if not -100 < shock_pct < np.inf:
+        raise ValueError("shock_pct must be a finite number above -100")
     if not 1 <= shock_steps <= total_steps:
         raise ValueError("need 1 <= shock_steps <= total_steps")
     if not 0 < close_fraction <= 1:

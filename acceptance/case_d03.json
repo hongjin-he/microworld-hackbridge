@@ -1,0 +1,14 @@
+{
+ "id": "MW_D03_SYN_001",
+ "data": "synthetic",
+ "price": 100, "shock_pct": -10, "close_fraction": 0.5, "usd_per_unit": 0.25, "max_rounds": 8,
+ "accounts": [
+  {"id": "S01", "qty": 10, "trigger": 93}, {"id": "S02", "qty": 8, "trigger": 91}, {"id": "S03", "qty": 12, "trigger": 89},
+  {"id": "S04", "qty": 10, "trigger": 87}, {"id": "S05", "qty": 6, "trigger": 84}, {"id": "S06", "qty": 14, "trigger": 80}
+ ],
+ "reference": {
+  "A": {"accounts": 2, "units": 18, "notional": 1620, "price": 90, "active_rounds": 1},
+  "B": {"accounts": 2, "units": 9, "notional": 810, "price": 90, "active_rounds": 1},
+  "C": {"accounts": 4, "units": 20, "notional": 1767.75, "price": 85, "active_rounds": 3}
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "case": "MW_D03_SYN_001",
+ "data": "synthetic",
+ "groups": {
+  "A": {
+   "reference": {
+    "accounts": 2,
+    "units": 18.0,
+    "notional": 1620.0,
+    "price": 90.0,
+    "active_rounds": 1,
+    "rounds": [
+     {
+      "before": 90.0,
+      "triggered": [
+       "S01",
+       "S02"
+      ],
+      "units": 18.0,
+      "after": 90.0
+     }
+    ],
+    "closed": {
+     "S01": 10.0,
+     "S02": 8.0
+    }
+   },
+   "python": {
+    "accounts": 2,
+    "units": 18.0,
+    "notional": 1620.0000000000014,
+    "price": 90.00000000000007,
+    "active_rounds": 1
+   },
+   "web": {
+    "accounts": 2,
+    "units": 18.0,
+    "notional": 1620.0000000000014,
+    "price": 90.00000000000007,
+    "active_rounds": 1
+   }
+  },
+  "B": {
+   "reference": {
+    "accounts": 2,
+    "units": 9.0,
+    "notional": 810.0,
+    "price": 90.0,
+    "active_rounds": 1,
+    "rounds": [
+     {
+      "before": 90.0,
+      "triggered": [
+       "S01",
+       "S02"
+      ],
+      "units": 9.0,
+      "after": 90.0
+     }
+    ],
+    "closed": {
+     "S01": 5.0,
+     "S02": 4.0
+    }
+   },
+   "python": {
+    "accounts": 2,
+    "units": 18.0,
+    "notional": 1620.0000000000014,
+    "price": 90.00000000000007,
+    "active_rounds": 1
+   },
+   "web": {
+    "accounts": 2,
+    "units": 18.0,
+    "notional": 1620.0000000000014,
+    "price": 90.00000000000007,
+    "active_rounds": 1
+   }
+  },
+  "C": {
+   "reference": {
+    "accounts": 4,
+    "units": 20.0,
+    "notional": 1767.75,
+    "price": 85.0,
+    "active_rounds": 3,
+    "rounds": [
+     {
+      "before": 90.0,
+      "triggered": [
+       "S01",
+       "S02"
+      ],
+      "units": 9.0,
+      "after": 87.75
+     },
+     {
+      "before": 87.75,
+      "triggered": [
+       "S03"
+      ],
+      "units": 6.0,
+      "after": 86.25
+     },
+     {
+      "before": 86.25,
+      "triggered": [
+       "S04"
+      ],
+      "units": 5.0,
+      "after": 85.0
+     }
+    ],
+    "closed": {
+     "S01": 5.0,
+     "S02": 4.0,
+     "S03": 6.0,
+     "S04": 5.0
+    }
+   },
+   "python": {
+    "accounts": 6,
+    "units": 60.0,
+    "notional": 5092.667680565309,
+    "price": 76.90943563720501,
+    "active_rounds": 5
+   },
+   "web": {
+    "accounts": 6,
+    "units": 60.0,
+    "notional": 5092.667680565309,
+    "price": 76.90943563720501,
+    "active_rounds": 5
+   }
+  }
+ }
+}

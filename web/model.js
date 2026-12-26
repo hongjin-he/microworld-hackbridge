@@ -54,7 +54,8 @@
   function rollout(market, shockPct, options) {
     const { shockSteps = 10, totalSteps = 60, feedback = true, liquidate = true,
       closeFraction = 1 } = options || {};
-    if (!(shockPct > -100)) throw new RangeError("shockPct must be above -100");
+    if (!(Number.isFinite(shockPct) && shockPct > -100)) throw new RangeError("shockPct must be a finite number above -100");
+    if (!(market.depthUsd > 0)) throw new RangeError("depth must be positive");
     if (!(shockSteps >= 1 && shockSteps <= totalSteps)) throw new RangeError("need 1 <= shockSteps <= totalSteps");
     if (!(closeFraction > 0 && closeFraction <= 1)) throw new RangeError("closeFraction must be above 0 and at most 1");
 
