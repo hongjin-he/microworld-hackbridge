@@ -8,6 +8,7 @@ venv/
 # data never belongs in this repository
 data/
 *.csv
+!acceptance/accounts_d03.csv
 *.parquet
 *.gz
 *.lz4

@@ -43,7 +43,7 @@ MicroWorld 想做的是一个可以互动的市场世界。它的状态是当前
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python run_demo.py              # 一分钟以内，结果写入 out/
-python -m unittest              # 26 个测试
+python -m unittest              # 33 个测试
 python run_demo.py --shock -5   # 换一个冲击
 python run_groups.py            # 同一冲击下的三组对照，写入 out/groups.json
 python plot_groups.py           # 画出三组对照图，写入 docs/
@@ -72,6 +72,20 @@ python plot_groups.py           # 画出三组对照图，写入 docs/
 B、C 不同，是因为规则不同。模型每轮按保证金重新判断；这个用例一步跌 10%，前五个账户被触发时保证金都已经亏光，所以直接全平；C 组最后一个账户先平一半，下一轮又平掉剩下的。
 
 其余验收项（零冲击、反馈为零、100% 平仓、边界、数量守恒、复现、异常输入）在 `tests/test_acceptance.py`；网页操作用 `node acceptance/check_page.mjs` 检查（需要 Chrome 和 `npm install puppeteer-core`）。
+
+### 用自己的合成账户
+
+```bash
+python run_accounts.py acceptance/accounts_d03.csv
+python run_accounts.py 你的文件.csv --price 100 --shock -8 --fraction 0.25 --usd-per-unit 0.1
+```
+
+CSV 要有四列：账户 ID、方向（long / short 或 多 / 空）、初始仓量、触发价。列的顺序不限，表头上方的说明、多出来的列和「合计」行都不影响，从 Excel 直接导出即可。程序打印三种规则的结果，并把每个账户被平掉的数量写入 `out/accounts_result.csv`。
+
+- 假定所有账户都在起始价开仓，保证金按触发价倒推，使账户恰好在触发价碰到维持保证金。
+- `--usd-per-unit` 是每平 1 单位价格大约变动多少美元，只影响 C。默认 0.25 是按六个账户的用例定的，换了样本要一起改。
+- 有问题的行会报错并指出行号，不会悄悄跳过。
+- 请只用合成账户。`.gitignore` 会挡住其他 CSV，不让它们进仓库。
 
 ### 演示结果
 
@@ -157,7 +171,7 @@ Python 3.11 or newer.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python run_demo.py              # under a minute, writes to out/
-python -m unittest              # 26 tests
+python -m unittest              # 33 tests
 python run_demo.py --shock -5   # try another shock
 python run_groups.py            # three rules under one shock, writes out/groups.json
 python plot_groups.py           # draw the three rules, writes to docs/
@@ -186,6 +200,20 @@ The table shows all three rules side by side. These figures are for synthetic ma
 B and C differ because the rules differ. The model checks margin again every round; here the price falls 10% in one step, and each of the first five accounts has already lost all its margin when it is triggered, so it is closed in full. In group C the sixth account is closed by half, and the rest follows one round later.
 
 The other checks (zero shock, zero feedback, closing 100%, the boundary, conservation, repeatability, bad input) are in `tests/test_acceptance.py`. The page itself is checked with `node acceptance/check_page.mjs` (needs Chrome and `npm install puppeteer-core`).
+
+### Use your own synthetic accounts
+
+```bash
+python run_accounts.py acceptance/accounts_d03.csv
+python run_accounts.py your_file.csv --price 100 --shock -8 --fraction 0.25 --usd-per-unit 0.1
+```
+
+The CSV needs four columns: `id`, `side` (long or short), `qty` and `trigger` (the price at which the account fails). Column order does not matter, and notes above the header, extra columns and a total row are fine, so a sheet can be exported from Excel as it is. The program prints the three rules and writes the quantity closed per account to `out/accounts_result.csv`.
+
+- Every account is taken as opened at the starting price. Its margin is worked back from the trigger price, so that it reaches maintenance margin exactly there.
+- `--usd-per-unit` is roughly how many dollars the price moves per unit closed. It only matters for C. The default of 0.25 suits the six-account case; choose another value for another sample.
+- A row that cannot be used is an error with its line number. Nothing is skipped silently.
+- Please use synthetic accounts only. `.gitignore` keeps other CSV files out of the repository.
 
 ### What the demo shows
 

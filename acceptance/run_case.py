@@ -22,7 +22,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from microworld_demo.world import Market, liquidation_price, rollout  # noqa: E402
+from microworld_demo.accounts import market_from_accounts  # noqa: E402
+from microworld_demo.world import rollout  # noqa: E402
 
 STEPS = 300
 FIELDS = ("accounts", "units", "notional", "price", "active_rounds")
@@ -55,14 +56,9 @@ def as_market(case, maintenance=0.01):
     """The same accounts for the real model: margin is set so that each one reaches its maintenance
     margin exactly at its trigger price, and depth so that closing one unit at the shocked price
     moves the price by about the same number of dollars."""
-    qty = np.array([a["qty"] for a in case["accounts"]], float)
-    trigger = np.array([a["trigger"] for a in case["accounts"]], float)
-    entry = np.full(len(qty), float(case["price"]))
     shocked = case["price"] * (1 + case["shock_pct"] / 100)
-    m = Market(float(case["price"]), np.ones(len(qty)), qty, entry, qty * (entry - trigger * (1 - maintenance)),
-               depth_usd=0.01 * shocked ** 2 / case["usd_per_unit"], maintenance=maintenance)
-    assert np.allclose(liquidation_price(m), trigger)
-    return m
+    return market_from_accounts([dict(a, side=1) for a in case["accounts"]], case["price"],
+                                depth_usd=0.01 * shocked ** 2 / case["usd_per_unit"], maintenance=maintenance)
 
 
 def summary(prices, units_by_step, qty_left, qty):
