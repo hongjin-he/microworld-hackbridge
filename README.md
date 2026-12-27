@@ -51,7 +51,9 @@ python plot_groups.py           # 画出三组对照图，写入 docs/
 
 ### 网页演示
 
-用浏览器打开 `web/index.html`，不用安装，也不用联网。一分钟录屏：[`docs/microworld_demo_1min.mp4`](docs/microworld_demo_1min.mp4)，用 `node web/record.mjs docs` 可以重录。
+**在线打开：<https://hongjin-he.github.io/microworld-hackbridge/web/>**，手机和电脑都可以；英文版是 <https://hongjin-he.github.io/microworld-hackbridge/web/?lang=en>。
+
+也可以把仓库下载下来，用浏览器打开 `web/index.html`，不用安装，也不用联网。一分钟录屏：[`docs/microworld_demo_1min.mp4`](docs/microworld_demo_1min.mp4)，用 `node web/record.mjs docs` 可以重录。
 
 1. 点「运行」：−8% 的冲击进入市场，价格最后跌到 −15.6%。
 2. 关掉「强平卖单会压低价格」再运行：价格停在 −8.0%。两次的差别，就是强平卖单造成的。
@@ -179,7 +181,9 @@ python plot_groups.py           # draw the three rules, writes to docs/
 
 ### Web demo
 
-Open `web/index.html` in a browser. Nothing to install, and it works offline. One-minute recording with Chinese captions: [`docs/microworld_demo_1min.mp4`](docs/microworld_demo_1min.mp4). `node web/record.mjs docs` records it again.
+**Open it online: <https://hongjin-he.github.io/microworld-hackbridge/web/?lang=en>**, on a phone or a computer.
+
+Or download the repository and open `web/index.html` in a browser. Nothing to install, and it works offline. One-minute recording with Chinese captions: [`docs/microworld_demo_1min.mp4`](docs/microworld_demo_1min.mp4). `node web/record.mjs docs` records it again.
 
 1. Press Run: a −8% shock enters the market and the price ends at −15.6%.
 2. Switch off "Forced selling lowers the price" and run again: it stops at −8.0%. The gap between the two runs is the effect of forced selling.
